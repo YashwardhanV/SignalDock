@@ -164,7 +164,7 @@ Each of these tests was checked by breaking the code it guards (removing the row
 | Multi-tenant API keys | Out of scope for a demo. | Tenants table, hashed API keys, `tenant_id` on every row. |
 | Lower latency than polling | 100-500 ms poll delay is fine for webhooks. | `LISTEN/NOTIFY` to wake the worker when a delivery is inserted. |
 
-## Questions to be ready for
+## Common questions
 
 - Why not Kafka? (section 1)
 - What happens if the app crashes mid-send? (sections 5 and 9)
