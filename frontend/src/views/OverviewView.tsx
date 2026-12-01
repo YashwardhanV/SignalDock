@@ -1,15 +1,8 @@
-import {
-  Activity,
-  ArrowUpRight,
-  CheckCircle2,
-  Clock3,
-  Skull,
-  Waypoints,
-} from "lucide-react";
-import { EventComposer } from "../components/EventComposer";
+import { AttemptDots } from "../components/AttemptDots";
 import { EmptyState } from "../components/EmptyState";
+import { EventComposer } from "../components/EventComposer";
 import { StatusBadge } from "../components/StatusBadge";
-import type { Delivery, Snapshot } from "../types";
+import type { Snapshot } from "../types";
 
 export function OverviewView({
   apiKey,
@@ -22,148 +15,146 @@ export function OverviewView({
   onChanged: (message: string) => void;
   onOpenDeliveries: () => void;
 }) {
-  const delivered = data.summary.byStatus.DELIVERED ?? 0;
-  const pending =
-    (data.summary.byStatus.PENDING ?? 0) +
-    (data.summary.byStatus.PROCESSING ?? 0) +
-    (data.summary.byStatus.RETRY_PENDING ?? 0);
-  const dead = data.summary.byStatus.DEAD ?? 0;
-  const terminal = delivered + dead;
-  const deliveredWidth = terminal === 0 ? 0 : (delivered / terminal) * 100;
-
-  const cards = [
-    {
-      label: "Delivered",
-      value: delivered,
-      hint: `${data.summary.successRate.toFixed(1)}% terminal success`,
-      icon: CheckCircle2,
-      tone: "mint",
-    },
-    {
-      label: "In flight",
-      value: pending,
-      hint: "Pending, sending & retrying",
-      icon: Clock3,
-      tone: "amber",
-    },
-    {
-      label: "Dead",
-      value: dead,
-      hint: "Eligible for manual replay",
-      icon: Skull,
-      tone: "coral",
-    },
-    {
-      label: "Endpoints",
-      value: data.endpoints.filter((item) => item.active).length,
-      hint: `${data.subscriptions.filter((item) => item.active).length} active routes`,
-      icon: Waypoints,
-      tone: "blue",
-    },
-  ];
+  const byStatus = data.summary.byStatus;
+  const delivered = byStatus.DELIVERED ?? 0;
+  const inFlight =
+    (byStatus.PENDING ?? 0) +
+    (byStatus.PROCESSING ?? 0) +
+    (byStatus.RETRY_PENDING ?? 0);
+  const retrying = byStatus.RETRY_PENDING ?? 0;
+  const dead = byStatus.DEAD ?? 0;
+  const activeEndpoints = data.endpoints.filter((item) => item.active);
+  const pausedEndpoints = data.endpoints.length - activeEndpoints.length;
+  const failingEndpoints = activeEndpoints.filter(
+    (item) => item.consecutiveDeadDeliveries > 0,
+  ).length;
+  const activeRoutes = data.subscriptions.filter((item) => item.active).length;
 
   return (
     <div className="view-stack">
-      <section className="hero-row">
+      <header className="page-heading">
         <div>
-          <p className="kicker">Operations / today</p>
           <h1>
-            Every callback,
-            <br />
-            <em>accounted for.</em>
+            Every callback, <em>accounted for.</em>
           </h1>
-          <p className="hero-copy">
-            Ingest once, sign every request, retry failures, and retain the
-            complete attempt trail.
+          <p>
+            Ingest once, sign every request, retry failures with backoff, and
+            keep the full attempt trail.
           </p>
         </div>
-        <div className="health-card">
+      </header>
+
+      <div className="overview-top">
+        <section className="health-card" aria-labelledby="health-heading">
           <div className="health-head">
-            <span>
-              <Activity size={17} /> Delivery health
-            </span>
-            <strong>{data.summary.successRate.toFixed(1)}%</strong>
+            <h2 id="health-heading">Success rate</h2>
+            <span className="mono">{count(delivered + dead)} finished</span>
           </div>
-          <div className="health-track">
-            <span style={{ width: `${deliveredWidth}%` }} />
+          <p className="health-rate">
+            {data.summary.successRate.toFixed(1)}
+            <span>%</span>
+          </p>
+          <div className="health-bar" aria-hidden="true">
+            <span className="mint" style={{ flexGrow: delivered }} />
+            <span className="amber" style={{ flexGrow: inFlight }} />
+            <span className="coral" style={{ flexGrow: dead }} />
           </div>
-          <div className="health-legend">
-            <span>
-              <i className="mint-dot" />
-              {delivered} delivered
-            </span>
-            <span>
-              <i className="coral-dot" />
-              {dead} dead
-            </span>
-          </div>
-        </div>
-      </section>
+          <ul className="health-legend">
+            <li>
+              <i className="mint" />
+              Delivered <span className="mono">{count(delivered)}</span>
+            </li>
+            <li>
+              <i className="amber" />
+              In flight <span className="mono">{count(inFlight)}</span>
+            </li>
+            <li>
+              <i className="coral" />
+              Dead <span className="mono">{count(dead)}</span>
+            </li>
+          </ul>
+        </section>
 
-      <section className="metric-grid">
-        {cards.map(({ label, value, hint, icon: Icon, tone }) => (
-          <article className="metric-card" key={label}>
-            <span className={`metric-icon ${tone}`}>
-              <Icon size={19} />
-            </span>
-            <span>{label}</span>
-            <strong>{value}</strong>
-            <small>{hint}</small>
-          </article>
-        ))}
-      </section>
+        <dl className="totals surface">
+          <div>
+            <dt>Deliveries</dt>
+            <dd>{count(data.summary.total)}</dd>
+            <small>one per event and matching route</small>
+          </div>
+          <div>
+            <dt>Retrying</dt>
+            <dd>{count(retrying)}</dd>
+            <small>exponential backoff between attempts</small>
+          </div>
+          <div>
+            <dt>Endpoints</dt>
+            <dd>{activeEndpoints.length}</dd>
+            <small className={failingEndpoints > 0 ? "warn" : undefined}>
+              {failingEndpoints > 0
+                ? `${failingEndpoints} with dead deliveries in a row`
+                : `${activeRoutes} active routes${pausedEndpoints > 0 ? ` · ${pausedEndpoints} paused` : ""}`}
+            </small>
+          </div>
+        </dl>
+      </div>
 
-      <section className="overview-grid">
-        <article className="surface recent-panel">
+      <div className="overview-grid">
+        <section className="surface" aria-labelledby="recent-heading">
           <div className="panel-title">
-            <div>
-              <p className="kicker">Live ledger</p>
-              <h2>Recent deliveries</h2>
-            </div>
+            <h2 id="recent-heading">Recent deliveries</h2>
             <button
               className="text-button"
               onClick={onOpenDeliveries}
               type="button"
             >
-              View all <ArrowUpRight size={15} />
+              View all deliveries
             </button>
           </div>
           {data.deliveries.length === 0 ? (
             <EmptyState message="No deliveries yet. Send the first event." />
           ) : (
-            <div className="delivery-list">
-              {data.deliveries.slice(0, 7).map((delivery) => (
-                <DeliveryRow delivery={delivery} key={delivery.id} />
-              ))}
+            <div className="table-scroll">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Event</th>
+                    <th>Endpoint</th>
+                    <th>Attempts</th>
+                    <th>Status</th>
+                    <th className="align-right">Created</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.deliveries.slice(0, 8).map((delivery) => (
+                    <tr key={delivery.id}>
+                      <td className="mono">{delivery.eventType}</td>
+                      <td>{delivery.endpointName}</td>
+                      <td>
+                        <AttemptDots delivery={delivery} />
+                      </td>
+                      <td>
+                        <StatusBadge status={delivery.status} />
+                      </td>
+                      <td className="mono muted align-right">
+                        {shortTime(delivery.createdAt)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
-        </article>
-        <article className="surface composer-panel">
+        </section>
+        <section className="surface composer-panel">
           <EventComposer apiKey={apiKey} compact onSent={onChanged} />
-        </article>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }
 
-function DeliveryRow({ delivery }: { delivery: Delivery }) {
-  return (
-    <article className="delivery-row">
-      <span className="event-glyph">
-        {delivery.eventType.slice(0, 1).toUpperCase()}
-      </span>
-      <div>
-        <strong>{delivery.eventType}</strong>
-        <span>
-          {delivery.endpointName} · {shortTime(delivery.createdAt)}
-        </span>
-      </div>
-      <span className="attempt-count">
-        {delivery.attemptCount}/{delivery.maxAttempts}
-      </span>
-      <StatusBadge status={delivery.status} />
-    </article>
-  );
+function count(value: number) {
+  return value.toLocaleString();
 }
 
 function shortTime(value: string) {

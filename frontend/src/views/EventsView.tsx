@@ -1,4 +1,3 @@
-import { Search } from "lucide-react";
 import { useDeferredValue, useState } from "react";
 import { EmptyState } from "../components/EmptyState";
 import { EventComposer } from "../components/EventComposer";
@@ -28,7 +27,6 @@ export function EventsView({
     <div className="view-stack">
       <header className="page-heading">
         <div>
-          <p className="kicker">Event intake</p>
           <h1>Events</h1>
           <p>Idempotent records become one delivery per matched endpoint.</p>
         </div>
@@ -37,7 +35,6 @@ export function EventsView({
       <section className="two-column">
         <article className="surface list-surface">
           <div className="search-box">
-            <Search size={16} />
             <input
               aria-label="Filter events"
               onChange={(event) => setQuery(event.target.value)}
@@ -63,10 +60,7 @@ export function EventsView({
         <div className="right-stack">
           <article className="surface payload-panel">
             <div className="panel-title">
-              <div>
-                <p className="kicker">Selected record</p>
-                <h2>{selected?.eventType ?? "No event selected"}</h2>
-              </div>
+              <h2 className="mono">{selected?.eventType ?? "No event selected"}</h2>
               {selected ? <code>{selected.id.slice(0, 8)}</code> : null}
             </div>
             <pre>
@@ -113,9 +107,8 @@ function EventListItem({
       onClick={onSelect}
       type="button"
     >
-      <span className="event-glyph">{event.eventType[0]?.toUpperCase()}</span>
       <div>
-        <strong>{event.eventType}</strong>
+        <strong className="mono">{event.eventType}</strong>
         <span>
           {event.id.slice(0, 8)} · {formatDate(event.createdAt)}
         </span>

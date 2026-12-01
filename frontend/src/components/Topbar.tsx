@@ -1,4 +1,4 @@
-import { KeyRound, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { FormEvent, useState } from "react";
 
 export function Topbar({
@@ -23,24 +23,17 @@ export function Topbar({
 
   return (
     <header className="topbar">
-      <div className="connection-state">
+      <p className="connection-state" role="status">
         <span className={connected ? "pulse-dot online" : "pulse-dot"} />
-        <div>
-          <strong>
-            {connected ? "Console connected" : "Connect your console"}
-          </strong>
-          <span>
-            {connected
-              ? "Live data refreshes every 4 seconds"
-              : "Use the demo key from README"}
-          </span>
-        </div>
-      </div>
+        <strong>{connected ? "API connected" : "Not connected"}</strong>
+        <span>
+          {connected
+            ? "· refreshes every 4 seconds"
+            : "· paste the demo key from the README"}
+        </span>
+      </p>
       <form className="key-form" onSubmit={submit}>
-        <KeyRound size={16} aria-hidden="true" />
-        <label className="sr-only" htmlFor="api-key">
-          API key
-        </label>
+        <label htmlFor="api-key">API key</label>
         <input
           id="api-key"
           onChange={(event) => setDraft(event.target.value)}
@@ -48,19 +41,19 @@ export function Topbar({
           type="password"
           value={draft}
         />
-        <button className="button button-dark" type="submit">
+        <button className="button button-light" type="submit">
           Connect
         </button>
+        <button
+          aria-label="Refresh dashboard"
+          className="icon-button"
+          disabled={busy || !apiKey}
+          onClick={onRefresh}
+          type="button"
+        >
+          <RefreshCw className={busy ? "spin" : ""} size={16} />
+        </button>
       </form>
-      <button
-        aria-label="Refresh dashboard"
-        className="icon-button"
-        disabled={busy || !apiKey}
-        onClick={onRefresh}
-        type="button"
-      >
-        <RefreshCw className={busy ? "spin" : ""} size={18} />
-      </button>
     </header>
   );
 }
