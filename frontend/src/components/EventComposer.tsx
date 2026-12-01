@@ -1,4 +1,3 @@
-import { Braces, Send } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { ingestEvent } from "../api";
 
@@ -65,13 +64,8 @@ export function EventComposer({
       onSubmit={submit}
     >
       <div className="section-heading">
-        <span className="section-icon">
-          <Braces size={17} />
-        </span>
-        <div>
-          <h2>Send an event</h2>
-          <p>Matching endpoints are queued atomically.</p>
-        </div>
+        <h2>Send an event</h2>
+        <p>One delivery is queued per matching route, in the same transaction.</p>
       </div>
       <label>
         <span>Event type</span>
@@ -101,11 +95,10 @@ export function EventComposer({
         </p>
       ) : null}
       <button
-        className="button button-coral"
+        className="button button-dark"
         disabled={busy || !apiKey}
         type="submit"
       >
-        <Send size={16} />
         {busy ? "Queuing…" : "Queue event"}
       </button>
     </form>

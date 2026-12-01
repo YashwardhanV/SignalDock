@@ -1,4 +1,4 @@
-import { Cable, Copy, Pause, Play, Plus, Route } from "lucide-react";
+import { Copy } from "lucide-react";
 import { FormEvent, useState } from "react";
 import {
   createEndpoint,
@@ -104,7 +104,6 @@ export function EndpointsView({
     <div className="view-stack">
       <header className="page-heading">
         <div>
-          <p className="kicker">Destination registry</p>
           <h1>Endpoints & routes</h1>
           <p>
             Secrets are shown once; event patterns decide which callbacks are
@@ -139,11 +138,7 @@ export function EndpointsView({
       <section className="endpoint-layout">
         <article className="surface endpoint-registry">
           <div className="panel-title">
-            <div>
-              <p className="kicker">Registered</p>
-              <h2>Callback endpoints</h2>
-            </div>
-            <Cable size={20} />
+            <h2>Callback endpoints</h2>
           </div>
           {endpoints.length === 0 ? (
             <EmptyState message="Register the first endpoint." />
@@ -161,13 +156,8 @@ export function EndpointsView({
         <div className="right-stack">
           <article className="surface form-surface">
             <div className="section-heading">
-              <span className="section-icon">
-                <Plus size={17} />
-              </span>
-              <div>
-                <h2>Register endpoint</h2>
-                <p>Must be an http or https URL.</p>
-              </div>
+              <h2>Register endpoint</h2>
+              <p>Must be an http or https URL.</p>
             </div>
             <form className="stack-form" onSubmit={addEndpoint}>
               <label>
@@ -197,7 +187,7 @@ export function EndpointsView({
                 />
               </label>
               <button
-                className="button button-coral"
+                className="button button-dark"
                 disabled={busy}
                 type="submit"
               >
@@ -207,13 +197,8 @@ export function EndpointsView({
           </article>
           <article className="surface form-surface">
             <div className="section-heading">
-              <span className="section-icon">
-                <Route size={17} />
-              </span>
-              <div>
-                <h2>Add event route</h2>
-                <p>Exact, order.* or * patterns.</p>
-              </div>
+              <h2>Add event route</h2>
+              <p>Exact, order.* or * patterns. Click a route to deactivate it.</p>
             </div>
             <form className="stack-form" onSubmit={addSubscription}>
               <label>
@@ -240,7 +225,7 @@ export function EndpointsView({
                 />
               </label>
               <button
-                className="button button-dark"
+                className="button button-light"
                 disabled={busy || !selectedEndpointId}
                 type="submit"
               >
@@ -274,7 +259,7 @@ function EndpointCard({
       />
       <div>
         <strong>{endpoint.name}</strong>
-        <span>{endpoint.url}</span>
+        <span className="mono">{endpoint.url}</span>
         <small>
           {endpoint.secretHint} · {endpoint.maxAttempts} attempts
           {endpoint.active && endpoint.consecutiveDeadDeliveries > 0
@@ -293,7 +278,6 @@ function EndpointCard({
         onClick={onToggle}
         type="button"
       >
-        {endpoint.active ? <Pause size={14} /> : <Play size={14} />}
         {endpoint.active ? "Pause" : "Activate"}
       </button>
     </article>
@@ -318,7 +302,7 @@ function RouteList({
             title="Deactivate route"
             type="button"
           >
-            <span>{subscription.eventPattern}</span>
+            <span className="mono">{subscription.eventPattern}</span>
             <small>→ {subscription.endpointName}</small>
           </button>
         ))}

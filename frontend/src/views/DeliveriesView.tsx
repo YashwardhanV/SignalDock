@@ -1,6 +1,6 @@
-import { RotateCcw, Timer } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { getDelivery, retryDelivery } from "../api";
+import { AttemptDots } from "../components/AttemptDots";
 import { EmptyState } from "../components/EmptyState";
 import { StatusBadge } from "../components/StatusBadge";
 import type {
@@ -83,7 +83,6 @@ export function DeliveriesView({
     <div className="view-stack">
       <header className="page-heading">
         <div>
-          <p className="kicker">Attempt ledger</p>
           <h1>Deliveries</h1>
           <p>
             Inspect state transitions, HTTP outcomes, latency, and retry timing.
@@ -136,11 +135,10 @@ export function DeliveriesView({
             <>
               <div className="detail-head">
                 <div>
-                  <p className="kicker">
-                    Delivery {detail.delivery.id.slice(0, 8)}
-                  </p>
-                  <h2>{detail.delivery.eventType}</h2>
-                  <span>{detail.delivery.endpointUrl}</span>
+                  <h2 className="mono">{detail.delivery.eventType}</h2>
+                  <span className="mono">
+                    {detail.delivery.id.slice(0, 8)} → {detail.delivery.endpointUrl}
+                  </span>
                 </div>
                 <StatusBadge status={detail.delivery.status} />
               </div>
@@ -169,12 +167,11 @@ export function DeliveriesView({
               ) : null}
               {detail.delivery.status === "DEAD" ? (
                 <button
-                  className="button button-coral"
+                  className="button button-dark"
                   disabled={busy}
                   onClick={() => void retry()}
                   type="button"
                 >
-                  <RotateCcw size={16} />
                   Retry delivery
                 </button>
               ) : null}
@@ -213,13 +210,12 @@ function DeliveryIndexRow({
       onClick={onSelect}
       type="button"
     >
-      <span className="event-glyph">
-        {delivery.eventType[0]?.toUpperCase()}
-      </span>
       <div>
-        <strong>{delivery.eventType}</strong>
-        <span>{delivery.endpointName}</span>
-        <small>{formatDate(delivery.createdAt)}</small>
+        <strong className="mono">{delivery.eventType}</strong>
+        <span>
+          {delivery.endpointName} · {formatDate(delivery.createdAt)}
+        </span>
+        <AttemptDots delivery={delivery} />
       </div>
       <StatusBadge status={delivery.status} />
     </button>
@@ -242,10 +238,7 @@ function AttemptItem({ attempt }: { attempt: DeliveryAttempt }) {
         </span>
         {attempt.responseBody ? <code>{attempt.responseBody}</code> : null}
       </div>
-      <small>
-        <Timer size={13} />
-        {attempt.latencyMs} ms
-      </small>
+      <small className="mono">{attempt.latencyMs} ms</small>
     </article>
   );
 }
