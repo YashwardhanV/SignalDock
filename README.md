@@ -2,6 +2,8 @@
 
 SignalDock is a small webhook delivery service, similar in spirit to how Stripe or GitHub send webhooks: you register a URL, send events, and SignalDock delivers them with signatures, retries and a full attempt history.
 
+**Live demo:** [signaldock.vercel.app](https://signaldock.vercel.app) — opens with the public demo API key (`sd_demo_key`) already filled in. The first load can take ~15s while the backend wakes up.
+
 ## Why I built it
 
 Webhooks look simple until a receiver is slow, down, or gets the same event twice. I wanted to build the reliable version end to end: an idempotent API, a database-backed queue, signed requests, retries with backoff, and a dashboard that shows exactly what happened to every delivery.

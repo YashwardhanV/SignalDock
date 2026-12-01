@@ -30,7 +30,8 @@ const EMPTY_SNAPSHOT: Snapshot = {
 export default function App() {
   const [view, setView] = useState<View>("overview");
   const [apiKey, setApiKey] = useState(
-    () => localStorage.getItem(STORAGE_KEY) ?? "",
+    // The public demo build ships its (public) demo key so visitors don't have to paste one.
+    () => localStorage.getItem(STORAGE_KEY) ?? import.meta.env.VITE_DEMO_API_KEY ?? "",
   );
   const [data, setData] = useState<Snapshot>(EMPTY_SNAPSHOT);
   const [busy, setBusy] = useState(false);
