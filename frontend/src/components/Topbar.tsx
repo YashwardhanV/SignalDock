@@ -5,16 +5,32 @@ export function Topbar({
   apiKey,
   busy,
   connected,
+  failed,
   onConnect,
   onRefresh,
 }: {
   apiKey: string;
   busy: boolean;
   connected: boolean;
+  failed: boolean;
   onConnect: (key: string) => void;
   onRefresh: () => void;
 }) {
   const [draft, setDraft] = useState(apiKey);
+  const connecting = !connected && !failed && apiKey !== "";
+
+  const statusLabel = connected
+    ? "API connected"
+    : connecting
+      ? "Connecting…"
+      : "Not connected";
+  const statusHint = connected
+    ? "· refreshes every 4 seconds"
+    : connecting
+      ? "· waking the demo server, this can take a few seconds"
+      : failed
+        ? "· could not reach the API, press Connect to retry"
+        : "· paste the demo key from the README";
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -25,12 +41,8 @@ export function Topbar({
     <header className="topbar">
       <p className="connection-state" role="status">
         <span className={connected ? "pulse-dot online" : "pulse-dot"} />
-        <strong>{connected ? "API connected" : "Not connected"}</strong>
-        <span>
-          {connected
-            ? "· refreshes every 4 seconds"
-            : "· paste the demo key from the README"}
-        </span>
+        <strong>{statusLabel}</strong>
+        <span>{statusHint}</span>
       </p>
       <form className="key-form" onSubmit={submit}>
         <label htmlFor="api-key">API key</label>

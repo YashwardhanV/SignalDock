@@ -78,8 +78,14 @@ export default function App() {
 
   function connect(key: string) {
     localStorage.setItem(STORAGE_KEY, key);
-    setApiKey(key);
     setConnected(false);
+    setError("");
+    if (key === apiKey) {
+      // Same key: the effect won't re-run, so retry directly.
+      void refresh();
+    } else {
+      setApiKey(key);
+    }
   }
 
   function changed(nextMessage: string) {
@@ -95,6 +101,7 @@ export default function App() {
           apiKey={apiKey}
           busy={busy}
           connected={connected}
+          failed={error !== ""}
           onConnect={connect}
           onRefresh={() => void refresh()}
         />
